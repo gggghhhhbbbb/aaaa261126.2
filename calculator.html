@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>计算器</title>
+<style>
+body{font-family:sans-serif;display:flex;justify-content:center;margin-top:40px}
+#d{width:200px;font-size:24px;text-align:right;margin-bottom:8px}
+button{width:48px;height:48px;font-size:20px}
+</style>
+<div>
+<input id="d" readonly><br>
+<div id="k"></div>
+</div>
+<script>
+const d=document.getElementById('d'),k=document.getElementById('k');
+'789/456*123-0.=+C'.split('').forEach((c,i)=>{
+  const b=document.createElement('button');b.textContent=c;
+  b.onclick=()=>{
+    if(c=='C')d.value='';
+    else if(c=='=')try{d.value=Function('return '+d.value)()}catch{d.value='错误'}
+    else d.value+=c;
+  };
+  k.appendChild(b);if(i%4==3)k.appendChild(document.createElement('br'));
+});
+</script>
