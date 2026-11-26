@@ -1,24 +1,39 @@
 <!doctype html>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>计算器</title>
 <style>
-body{font-family:sans-serif;display:flex;justify-content:center;margin-top:40px}
-#d{width:200px;font-size:24px;text-align:right;margin-bottom:8px}
-button{width:48px;height:48px;font-size:20px}
+body{margin:0;background:#000;display:flex;justify-content:center;align-items:flex-end;min-height:100vh;font-family:-apple-system,Helvetica,sans-serif}
+#c{width:340px;padding:16px}
+#d{color:#fff;font-size:72px;font-weight:300;text-align:right;padding:0 12px 12px;overflow:hidden;white-space:nowrap}
+#k{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+button{aspect-ratio:1;border:0;border-radius:50%;font-size:32px;color:#fff;background:#333}
+button:active{filter:brightness(1.4)}
+.f{background:#a5a5a5;color:#000}
+.o{background:#ff9f0a}
+.o.on{background:#fff;color:#ff9f0a}
+.z{grid-column:span 2;aspect-ratio:auto;border-radius:40px;text-align:left;padding-left:30px}
 </style>
-<div>
-<input id="d" readonly><br>
-<div id="k"></div>
-</div>
+<div id="c"><div id="d">0</div><div id="k"></div></div>
 <script>
 const d=document.getElementById('d'),k=document.getElementById('k');
-'789/456*123-0.=+C'.split('').forEach((c,i)=>{
-  const b=document.createElement('button');b.textContent=c;
-  b.onclick=()=>{
-    if(c=='C')d.value='';
-    else if(c=='=')try{d.value=Function('return '+d.value)()}catch{d.value='错误'}
-    else d.value+=c;
-  };
-  k.appendChild(b);if(i%4==3)k.appendChild(document.createElement('br'));
+let cur='0',prev=null,op=null,fresh=false;
+const calc=(a,b,o)=>o=='+'?a+b:o=='−'?a-b:o=='×'?a*b:a/b;
+const show=()=>{d.textContent=cur.length>9?(+cur).toPrecision(6).replace(/\.?0+(e|$)/,'$1'):cur;d.style.fontSize=cur.length>6?'52px':'72px'};
+const hl=o=>document.querySelectorAll('.o').forEach(b=>b.classList.toggle('on',b.textContent==o));
+function press(c){
+  if(/[0-9]/.test(c)){cur=fresh||cur=='0'?c:cur+c;fresh=false;hl()}
+  else if(c=='.'){if(fresh){cur='0';fresh=false}if(!cur.includes('.'))cur+='.'}
+  else if(c=='AC'){cur='0';prev=op=null;hl()}
+  else if(c=='±')cur=String(-cur);
+  else if(c=='%')cur=String(cur/100);
+  else if(c=='='){if(op){cur=String(+calc(prev,+cur,op).toPrecision(12));prev=op=null;fresh=true;hl()}}
+  else{if(op&&!fresh)cur=String(+calc(prev,+cur,op).toPrecision(12));prev=+cur;op=c;fresh=true;hl(c)}
+  if(cur=='Infinity'||cur=='NaN')cur='错误';
+  show();
+}
+[['AC','f'],['±','f'],['%','f'],['÷','o'],'7','8','9',['×','o'],'4','5','6',['−','o'],'1','2','3',['+','o'],['0','z'],'.',['=','o']].forEach(x=>{
+  const [t,c]=Array.isArray(x)?x:[x],b=document.createElement('button');
+  b.textContent=t;if(c)b.className=c;b.onclick=()=>press(t);k.appendChild(b);
 });
 </script>
